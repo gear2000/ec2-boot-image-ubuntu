@@ -41,7 +41,8 @@ check "ENA driver loads" 'PROBE ena ok'
 check "root is writable" 'PROBE root is writable'
 check "/etc/hosts and /etc/machine-id" 'PROBE hosts and machine-id ok'
 check "SSM agent started" 'Started .*amazon-ssm-agent'
-check "SSM agent still active" 'PROBE amazon-ssm-agent active'
+# Without EC2 credentials the agent then stops, and systemd starts it again later.
+check "SSM agent looked for its EC2 identity" 'Checking if agent identity type EC2'
 check "no failed units" 'PROBE failed units: 0'
 if [ "$fail" = 1 ]; then cat "$log"; fi
 exit "$fail"

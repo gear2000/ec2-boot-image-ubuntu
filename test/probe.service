@@ -11,7 +11,6 @@ ExecStart=/bin/sh -c '\
   modprobe ena && echo "PROBE ena ok"; \
   touch /var/probe && echo "PROBE root is writable"; \
   grep -q localhost /etc/hosts && grep -Eq "^[0-9a-f]{32}$" /etc/machine-id && echo "PROBE hosts and machine-id ok"; \
-  echo "PROBE amazon-ssm-agent $(systemctl is-active amazon-ssm-agent)"; \
   echo "PROBE failed units: $(systemctl list-units --failed --plain --no-legend | wc -l)"; \
   systemctl list-units --failed --plain --no-legend; \
   journalctl -b --no-pager; \
