@@ -1,0 +1,25 @@
+version: '3'
+
+vars:
+  NAME: ec2-boot-image-ubuntu
+  IMAGE: docker.io/config0/{{.NAME}}
+
+tasks:
+  build:
+    desc: Build the OCI image as {{.NAME}}
+    cmds:
+      - docker build -t {{.NAME}} .
+
+  test:
+    desc: Put the built image on an ext4 disk and boot it in QEMU
+    cmds:
+      - docker build -q -f Dockerfile.test -t {{.NAME}}-test .
+      - docker run --rm --name {{.NAME}}-test --device /dev/kvm {{.NAME}}-test
+
+  push:
+    desc: Push the built image as latest and as TAG. Needs a docker login to Docker Hub
+    requires:
+      vars: [TAG]
+    cmds:
+      - for: [latest, '{{.TAG}}']
+        cmd: docker tag {{.NAME}} {{.IMAGE}}:{{.ITEM}} && docker push {{.IMAGE}}:{{.ITEM}}
