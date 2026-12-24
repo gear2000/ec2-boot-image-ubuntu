@@ -10,11 +10,11 @@ RUN --mount=type=bind,from=ssm,target=/ssm \
     apt-get update \
  && apt-get install -y --no-install-recommends \
       linux-image-aws initramfs-tools zstd \
-      systemd systemd-sysv systemd-resolved udev ca-certificates \
+      systemd systemd-sysv systemd-resolved udev ca-certificates sudo \
       /ssm/ssm.deb \
  && rm -rf /var/lib/apt/lists/*
 COPY rootfs/ /
-# The links in /boot would match the globs of ec2-install-boot a second time.
+# The links in /boot would match the globs of test/boot.sh a second time. The installer's globs skip them.
 # An empty machine-id makes each instance generate its own at its first boot.
 RUN systemctl enable systemd-networkd systemd-resolved amazon-ssm-agent \
  && find /boot -type l -delete \
