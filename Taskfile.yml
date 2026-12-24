@@ -21,5 +21,7 @@ tasks:
     requires:
       vars: [TAG]
     cmds:
-      - for: [latest, '{{.TAG}}']
-        cmd: docker tag {{.NAME}} {{.IMAGE}}:{{.ITEM}} && docker push {{.IMAGE}}:{{.ITEM}}
+      - docker tag {{.NAME}} {{.IMAGE}}:latest
+      - docker tag {{.NAME}} {{.IMAGE}}:{{.TAG}}
+      - docker push {{.IMAGE}}:latest
+      - docker push {{.IMAGE}}:{{.TAG}}
