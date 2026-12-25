@@ -18,13 +18,13 @@ jobs:
       - name: Install task
         run: sudo snap install task --classic
 
-      - name: Build the OCI image
+      - name: Build the OCI image and its stage 1
         run: task build
 
-      - name: Boot the image in QEMU
+      - name: Boot the image and its stage 1 in QEMU
         run: task test
 
-      - name: Push the OCI image
+      - name: Push the OCI image and its stage 1
         if: github.ref == 'refs/heads/main'
         env:
           TAG: ${{ github.sha }}

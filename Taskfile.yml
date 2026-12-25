@@ -3,25 +3,34 @@ version: '3'
 vars:
   NAME: ec2-boot-image-ubuntu
   IMAGE: docker.io/config0/{{.NAME}}
+  # Stage 1 is made from the built image by the recipe in ec2-install-boot, at this ref.
+  # ponytail: the branch of its pull request until it is merged; then a commit of main.
+  EC2_INSTALL_BOOT: https://github.com/gear2000/ec2-install-boot.git#three-stage
 
 tasks:
   build:
-    desc: Build the OCI image as {{.NAME}}
+    desc: Build the OCI image as {{.NAME}}, and stage 1 from it as {{.NAME}}:latest-stage1
     cmds:
       - docker build -t {{.NAME}} .
+      - docker build --target stage1 --build-arg STAGE1_BASE={{.NAME}} -t {{.NAME}}:latest-stage1 {{.EC2_INSTALL_BOOT}}
 
   test:
-    desc: Put the built image on an ext4 disk and boot it in QEMU
+    desc: Put the built image on an ext4 disk and boot it in QEMU, then boot its stage 1. Needs /dev/kvm
     cmds:
       - docker build -q -f Dockerfile.test -t {{.NAME}}-test .
       - docker run --rm --name {{.NAME}}-test --device /dev/kvm {{.NAME}}-test
+      - docker run --rm --name {{.NAME}}-test --device /dev/kvm --entrypoint /test/stage1.sh {{.NAME}}-test
 
   push:
-    desc: Push the built image as latest and as TAG. Needs a docker login to Docker Hub
+    desc: Push the built image as latest and TAG, and its stage 1 as latest-stage1 and TAG-stage1. Needs a docker login to Docker Hub
     requires:
       vars: [TAG]
     cmds:
       - docker tag {{.NAME}} {{.IMAGE}}:latest
       - docker tag {{.NAME}} {{.IMAGE}}:{{.TAG}}
+      - docker tag {{.NAME}}:latest-stage1 {{.IMAGE}}:latest-stage1
+      - docker tag {{.NAME}}:latest-stage1 {{.IMAGE}}:{{.TAG}}-stage1
       - docker push {{.IMAGE}}:latest
       - docker push {{.IMAGE}}:{{.TAG}}
+      - docker push {{.IMAGE}}:latest-stage1
+      - docker push {{.IMAGE}}:{{.TAG}}-stage1
