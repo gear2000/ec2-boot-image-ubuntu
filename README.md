@@ -40,14 +40,15 @@ task build   # builds the image and its stage 1 image
 task test    # puts the image on an ext4 disk and boots that in QEMU, and boots the stage 1 files. Needs /dev/kvm
 ```
 
-## Not proven
+## Proven and not proven
 
 - The stage 1 image is built from the recipe of ec2-install-boot at the commit named in the Taskfile.
-- The QEMU test of stage 1 boots its files and checks DHCP, the time server and the missing SSM agent and
-  sudo. The switch root from stage 1 into this image is tested in ec2-install-boot.
-- It ran on one real EC2 instance only: on 2026-12-25 ec2-install-boot installed it on a `t3.small`, and SSM Run Command reached it over ENA. No other instance type was tried.
-- An interactive Session Manager shell was not tried.
-- QEMU has no ENA network card and no EC2 credentials. The QEMU test gets its DHCP address through virtio, and shows that the SSM agent starts, not that it registers.
-- QEMU cannot reach `169.254.169.123`. The QEMU test shows that systemd-timesyncd is enabled, runs and has that server. That it syncs the clock was seen on the one EC2 instance of 2026-12-25 only.
+- The QEMU test of stage 1 boots its files and checks DHCP, the time server, the ena module, the CA bundle
+  and the missing SSM agent and sudo. The switch root from stage 1 into this image is tested in ec2-install-boot.
+- Proven on one `t3.small` on 2026-12-25 with ec2-install-boot: stage 1 of `c942101…` gets its network over
+  ENA, reads S3 over TLS and switches root; this image as stage 2 then runs on the same kernel with its own
+  networkd, resolved, timesyncd synced to `169.254.169.123`, and its SSM agent registered (Run Command).
+  The same with 3 GB more data, pulled from a private ECR repository. No other instance type was tried.
+- An interactive Session Manager shell was not tried. Run Command only.
 
 License: Apache License 2.0, see [LICENSE](LICENSE).
