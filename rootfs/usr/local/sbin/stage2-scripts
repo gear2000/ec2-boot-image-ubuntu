@@ -1,0 +1,18 @@
+#!/bin/bash
+# Runs every executable file in the directory as root, in the order of the names, and stops at the first
+# that fails. The output is in the journal: journalctl -u stage2-scripts
+LC_ALL=C # byte order, as run-parts. Not exported: the scripts do not get it
+
+# The network is online when there are a default route and a name server. After a minute the scripts run anyway.
+# Not network-online.target: it would hold up the SSM agent, and with NetworkManager it can come before the
+# network card.
+for _ in $(seq 600); do
+  grep -qs ^nameserver /etc/resolv.conf && grep -q $'^[^\t]*\t00000000\t' /proc/net/route && break
+  sleep 0.1
+done
+
+for script in /etc/ec2-install-boot/stage2.d/*; do
+  [ -f "$script" ] && [ -x "$script" ] || continue
+  echo "running $script"
+  "$script" || { echo "$script ended with status $?. The scripts after it do not run"; exit 1; }
+done

@@ -16,6 +16,6 @@ RUN --mount=type=bind,from=ssm,target=/ssm \
 COPY rootfs/ /
 # The links in /boot would match the globs of test/boot.sh a second time. The installer's globs skip them.
 # An empty machine-id makes each instance generate its own at its first boot.
-RUN systemctl enable systemd-networkd systemd-resolved systemd-timesyncd amazon-ssm-agent \
+RUN systemctl enable systemd-networkd systemd-resolved systemd-timesyncd amazon-ssm-agent stage2-scripts \
  && find /boot -type l -delete \
  && : > /etc/machine-id

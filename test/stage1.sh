@@ -1,7 +1,7 @@
 #!/bin/sh
 # Boots stage 1 in QEMU the way GRUB on disk 0 does, without disk 0 and without EC2. It must run
-# from RAM on the kernel of the boot image, get a DHCP address, start time sync, have neither the
-# SSM agent nor sudo, and start ec2-install-boot, which finds no metadata service and tries again.
+# from RAM on the kernel of the boot image, get a DHCP address, start time sync, have no SSM agent, no
+# sudo and no unit for scripts, and start ec2-install-boot, which finds no metadata service and tries again.
 set -eu
 log=/stage1.log
 version=$(ls /os/lib/modules)
@@ -32,7 +32,7 @@ check "DHCP address" 'DHCPv4 address [0-9.]+'
 check "time sync started" 'Started .*systemd-timesyncd'
 check "ec2-install-boot runs, cannot reach the metadata service, and tries again" \
   'ec2-install-boot: cannot reach the metadata service, S3 or the registry: trying again in 10 seconds'
-for f in usr/bin/amazon-ssm-agent usr/bin/sudo; do
+for f in usr/bin/amazon-ssm-agent usr/bin/sudo etc/systemd/system/stage2-scripts.service; do
   if echo "$files" | grep -qx "$f"; then echo "FAIL: stage 1 has /$f"; fail=1; else echo "PASS: stage 1 has no /$f"; fi
 done
 # On EC2 stage 1 needs the ena module for the network and a CA bundle for TLS to S3. QEMU proves neither.

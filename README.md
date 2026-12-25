@@ -33,22 +33,46 @@ root=LABEL=TARGET_ROOT ro console=ttyS0 selinux=0
 Add a layer on top of the image for more behaviour. Stage 1 must have the kernel of stage 2: use the
 `<commit>-stage1` tag of the same commit as the base of your stage 2 (`latest` moves), or `TRANSITION=kexec`.
 
+## Scripts of stage 2
+
+The key `STAGE2_SCRIPTS` of ec2-install-boot names scripts in S3. An install puts them into
+`/etc/ec2-install-boot/stage2.d/` on disk 1 and does nothing else with them. Running them is the work of the
+stage 2 image. This is what every stage 2 image has to do:
+
+> At every boot, after the network is online, the image runs every executable file in that directory as root, in
+> sorted order, stops at the first failure, output in the journal. An empty or missing directory is not an error.
+
+Here `stage2-scripts.service` does it, with `/usr/local/sbin/stage2-scripts`:
+
+- `journalctl -u stage2-scripts` has the output.
+- When a script fails, the unit is failed (`systemctl --failed`). The boot and the SSM agent do not wait for the
+  scripts, so they go on.
+- Sorted means byte order, so `10-` comes before `9-`.
+- The network is online when there are a default route and a name server. After a minute without them the scripts
+  run anyway.
+
+An image built `FROM` this one has the unit too. An image from elsewhere needs the same, or `STAGE2_SCRIPTS` does
+nothing on it.
+
 ## Build and test
 
 ```
 task build   # builds the image and its stage 1 image
-task test    # puts the image on an ext4 disk and boots that in QEMU, and boots the stage 1 files. Needs /dev/kvm
+task test    # puts the image on an ext4 disk and boots that in QEMU, also with scripts, and boots the stage 1 files. Needs /dev/kvm
 ```
 
 ## Proven and not proven
 
 - The stage 1 image is built from the recipe of ec2-install-boot at the commit named in the Taskfile.
 - The QEMU test of stage 1 boots its files and checks DHCP, the time server, the ena module, the CA bundle
-  and the missing SSM agent and sudo. The switch root from stage 1 into this image is tested in ec2-install-boot.
+  and that the SSM agent, sudo and the unit of the scripts are not there. The switch root from stage 1 into
+  this image is tested in ec2-install-boot.
 - Proven on one `t3.small` on 2026-12-25 with ec2-install-boot: stage 1 of `c942101…` gets its network over
   ENA, reads S3 over TLS and switches root; this image as stage 2 then runs on the same kernel with its own
   networkd, resolved, timesyncd synced to `169.254.169.123`, and its SSM agent registered (Run Command).
   The same with 3 GB more data, pulled from a private ECR repository. No other instance type was tried.
 - An interactive Session Manager shell was not tried. Run Command only.
+- The test here runs the scripts of stage 2 in QEMU, from a disk that it made: two in sorted order as root, and a first
+  one that fails. The README of ec2-install-boot says what is proven with scripts that an install put there, and on EC2.
 
 License: Apache License 2.0, see [LICENSE](LICENSE).
