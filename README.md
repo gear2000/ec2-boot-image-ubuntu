@@ -42,7 +42,7 @@ task test    # puts the image on an ext4 disk and boots that in QEMU, and boots 
 
 ## Not proven
 
-- The stage 1 image is built from the branch `three-stage` of ec2-install-boot until that is merged.
+- The stage 1 image is built from the recipe of ec2-install-boot at the commit named in the Taskfile.
 - The QEMU test of stage 1 boots its files and checks DHCP, the time server and the missing SSM agent and
   sudo. The switch root from stage 1 into this image is tested in ec2-install-boot.
 - It ran on one real EC2 instance only: on 2026-12-25 ec2-install-boot installed it on a `t3.small`, and SSM Run Command reached it over ENA. No other instance type was tried.

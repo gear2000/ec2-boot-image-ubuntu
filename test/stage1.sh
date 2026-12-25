@@ -35,5 +35,8 @@ check "ec2-install-boot runs, cannot reach the metadata service, and tries again
 for f in usr/bin/amazon-ssm-agent usr/bin/sudo; do
   if echo "$files" | grep -qx "\./$f"; then echo "FAIL: stage 1 has /$f"; fail=1; else echo "PASS: stage 1 has no /$f"; fi
 done
+# On EC2 stage 1 needs the ena module for the network and a CA bundle for TLS to S3. QEMU proves neither.
+if echo "$files" | grep -q '/ena\.ko'; then echo "PASS: stage 1 has the ena module"; else echo "FAIL: stage 1 has no ena module"; fail=1; fi
+if echo "$files" | grep -qx '\./etc/ssl/certs/ca-certificates\.crt'; then echo "PASS: stage 1 has the CA bundle /etc/ssl/certs/ca-certificates.crt"; else echo "FAIL: stage 1 has no CA bundle /etc/ssl/certs/ca-certificates.crt"; fail=1; fi
 if [ "$fail" = 1 ]; then cat "$log"; fi
 exit "$fail"
