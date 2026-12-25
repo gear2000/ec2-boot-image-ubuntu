@@ -1,8 +1,9 @@
-# QEMU and the files of the built image, to boot it without an EC2 instance.
+# QEMU, the files of the built image, and its stage 1, to boot them without an EC2 instance.
 FROM ubuntu:26.04
 RUN apt-get update \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends qemu-system-x86 \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends qemu-system-x86 zstd cpio \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=ec2-boot-image-ubuntu / /os/
+COPY --from=ec2-boot-image-ubuntu:latest-stage1 / /stage1/
 COPY test/ /test/
 ENTRYPOINT ["/test/boot.sh"]
