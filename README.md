@@ -50,6 +50,8 @@ Here `stage2-scripts.service` does it, with `/usr/local/sbin/stage2-scripts`:
 - Sorted means byte order, so `10-` comes before `9-`.
 - The network is online when there are a default route and a name server. After a minute without them the scripts
   run anyway.
+- The scripts also wait for the mount of `/data`, on a machine that has one. When its disk is missing they run after
+  90 seconds without it. A script that must not write below the mount point begins with `mountpoint -q /data || exit 1`.
 
 An image built `FROM` this one has the unit too. An image from elsewhere needs the same, or `STAGE2_SCRIPTS` does
 nothing on it.
@@ -72,7 +74,8 @@ task test    # puts the image on an ext4 disk and boots that in QEMU, also with 
   networkd, resolved, timesyncd synced to `169.254.169.123`, and its SSM agent registered (Run Command).
   The same with 3 GB more data, pulled from a private ECR repository. No other instance type was tried.
 - An interactive Session Manager shell was not tried. Run Command only.
-- The test here runs the scripts of stage 2 in QEMU, from a disk that it made: two in sorted order as root, and a first
-  one that fails. The README of ec2-install-boot says what is proven with scripts that an install put there, and on EC2.
+- The test here runs the scripts of stage 2 in QEMU, from a disk that it made: two in sorted order as root, after a slow
+  mount of `/data`, and a first one that fails. The README of ec2-install-boot says what is proven with scripts that an
+  install put there, and on EC2.
 
 License: Apache License 2.0, see [LICENSE](LICENSE).
