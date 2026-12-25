@@ -30,7 +30,8 @@ stage 1 loads the kernel and initrd of `/boot` on disk 1 instead, with:
 root=LABEL=TARGET_ROOT ro console=ttyS0 selinux=0
 ```
 
-Add a layer on top of the image for more behaviour, and use the stage 1 image of this repository with it.
+Add a layer on top of the image for more behaviour. Stage 1 must have the kernel of stage 2: use the
+`<commit>-stage1` tag of the same commit as the base of your stage 2 (`latest` moves), or `TRANSITION=kexec`.
 
 ## Build and test
 
