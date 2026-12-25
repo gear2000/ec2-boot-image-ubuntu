@@ -3,9 +3,10 @@ Description=Report the state of the booted system on the serial console
 
 [Service]
 StandardOutput=journal+console
-# Waits for the end of the boot and for DNS, then gives the SSM agent 10 seconds to fail.
+# Waits for the end of the boot, of the stage 2 scripts and for DNS, then gives the SSM agent 10 seconds to fail.
 ExecStart=/bin/sh -c '\
   systemctl is-system-running --wait; \
+  while [ "$(systemctl show -p SubState --value stage2-scripts)" = running ]; do sleep 1; done; \
   for i in $(seq 30); do getent hosts amazonaws.com && echo "PROBE dns ok" && break; sleep 1; done; \
   sleep 10; \
   modprobe ena && echo "PROBE ena ok"; \

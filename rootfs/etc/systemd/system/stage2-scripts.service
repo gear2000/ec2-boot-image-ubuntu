@@ -1,0 +1,13 @@
+# Runs the scripts of STAGE2_SCRIPTS at every boot. The README says what every stage 2 image has to do with them.
+[Unit]
+Description=Run the scripts in /etc/ec2-install-boot/stage2.d
+ConditionDirectoryNotEmpty=/etc/ec2-install-boot/stage2.d
+
+[Service]
+# Not Type=oneshot: the boot does not wait for the scripts, so one that hangs or fails cannot stop it.
+ExecStart=/usr/local/sbin/stage2-scripts
+# Once in a boot. What a script leaves running goes on.
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
