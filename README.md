@@ -33,6 +33,6 @@ task test    # puts it on an ext4 disk and boots that in QEMU. Needs /dev/kvm
 - It ran on one real EC2 instance only: on 2026-12-25 ec2-install-boot installed it on a `t3.small`, and SSM Run Command reached it over ENA. No other instance type was tried.
 - An interactive Session Manager shell was not tried.
 - QEMU has no ENA network card and no EC2 credentials. The QEMU test gets its DHCP address through virtio, and shows that the SSM agent starts, not that it registers.
-- QEMU cannot reach `169.254.169.123`. The QEMU test shows that systemd-timesyncd is enabled, runs and has that server, not that it syncs the clock.
+- QEMU cannot reach `169.254.169.123`. The QEMU test shows that systemd-timesyncd is enabled, runs and has that server. That it syncs the clock was seen on the one EC2 instance of 2026-12-25 only.
 
 License: Apache License 2.0, see [LICENSE](LICENSE).
