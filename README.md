@@ -29,6 +29,6 @@ task test    # puts it on an ext4 disk and boots that in QEMU. Needs /dev/kvm
 
 ## Not proven
 
-- It has never run on a real EC2 instance.
-- QEMU has no ENA network card. The test loads the ENA driver but gets its DHCP address through virtio.
-- QEMU has no EC2 credentials. The test shows that the SSM agent starts, not that it registers.
+- It ran on one real EC2 instance only: on 2026-12-25 ec2-install-boot installed it on a `t3.small`, and SSM Run Command reached it over ENA. No other instance type was tried.
+- An interactive Session Manager shell was not tried.
+- QEMU has no ENA network card and no EC2 credentials. The QEMU test gets its DHCP address through virtio, and shows that the SSM agent starts, not that it registers.
