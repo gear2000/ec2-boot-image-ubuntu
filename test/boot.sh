@@ -11,6 +11,11 @@ fail=0
 cp /os/boot/vmlinuz* /vmlinuz
 cp /os/boot/initr* /initrd
 echo 'LABEL=TARGET_ROOT / ext4 defaults 0 1' > /os/etc/fstab
+# With a filesystem labelled PERSISTENT on another disk, the installer adds this.
+echo 'LABEL=PERSISTENT /data ext4 defaults,nofail 0 2' >> /os/etc/fstab
+mkdir -p /os/data
+truncate -s 64M /data.raw
+mkfs.ext4 -q -L PERSISTENT -O ^orphan_file,^metadata_csum_seed /data.raw
 # ponytail: the disk also gets probe.service, which the installer does not add. Nobody can log in to look.
 cp /test/probe.service /os/etc/systemd/system/
 ln -s ../probe.service /os/etc/systemd/system/multi-user.target.wants/
@@ -23,6 +28,7 @@ boot() {  # boot <log>: put /os on a new disk and boot it until the probe is don
   qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -display none -no-reboot -serial "file:$log" \
     -kernel /vmlinuz -initrd /initrd -append "$cmdline" \
     -drive file=/disk.raw,if=none,id=d0,format=raw -device nvme,drive=d0,serial=disk0 \
+    -drive file=/data.raw,if=none,id=d1,format=raw -device nvme,drive=d1,serial=disk1 \
     -netdev user,id=n0 -device virtio-net-pci,netdev=n0 &
   qemu=$!
   for _ in $(seq 180); do
@@ -62,6 +68,7 @@ cat > "$scripts/10-first.sh" << 'END'
 #!/bin/sh
 echo "SCRIPT first, uid $(id -u)"
 awk '$2 == "00000000" {print "SCRIPT first, default route by " $1}' /proc/net/route
+mountpoint -q /data && echo "SCRIPT first, /data is mounted"
 touch /run/first
 END
 cat > "$scripts/9-second.sh" << 'END'
@@ -70,9 +77,15 @@ cat > "$scripts/9-second.sh" << 'END'
 END
 chmod 755 "$scripts"/*
 echo 'echo "SCRIPT without the right to run"' > "$scripts/5-no-x.sh"
+# The mount of /data comes 10 seconds late: it waits for the fsck.
+slow=/os/etc/systemd/system/systemd-fsck@.service.d
+mkdir $slow
+printf '[Service]\nExecStartPre=/bin/sleep 10\n' > $slow/slow.conf
 boot /scripts.log
+rm -r $slow
 check "scripts: the first runs as root" 'SCRIPT first, uid 0'
 check "scripts: the network is online before the first runs" 'SCRIPT first, default route by [a-z]'
+check "scripts: /data is mounted before the first runs" 'SCRIPT first, /data is mounted'
 check "scripts: the second runs after the first" 'SCRIPT second, after the first'
 refuse "scripts: a file that is not executable does not run" 'SCRIPT without the right to run'
 check "scripts: no failed units" 'PROBE failed units: 0'

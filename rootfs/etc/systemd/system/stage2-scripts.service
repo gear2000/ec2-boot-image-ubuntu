@@ -2,6 +2,8 @@
 [Unit]
 Description=Run the scripts in /etc/ec2-install-boot/stage2.d
 ConditionDirectoryNotEmpty=/etc/ec2-install-boot/stage2.d
+# The mount of /data is nofail, so the boot does not wait for it. A script that came first would write below it.
+After=data.mount
 
 [Service]
 # Not Type=oneshot: the boot does not wait for the scripts, so one that hangs or fails cannot stop it.
