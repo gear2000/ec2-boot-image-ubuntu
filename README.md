@@ -65,13 +65,14 @@ task test    # puts the image on an ext4 disk and boots that in QEMU, also with 
 
 - The stage 1 image is built from the recipe of ec2-install-boot at the commit named in the Taskfile.
 - The QEMU test of stage 1 boots its files and checks DHCP, the time server, the ena module, the CA bundle
-  and the missing SSM agent and sudo. The switch root from stage 1 into this image is tested in ec2-install-boot.
+  and that the SSM agent, sudo and the unit of the scripts are not there. The switch root from stage 1 into
+  this image is tested in ec2-install-boot.
 - Proven on one `t3.small` on 2026-12-25 with ec2-install-boot: stage 1 of `c942101…` gets its network over
   ENA, reads S3 over TLS and switches root; this image as stage 2 then runs on the same kernel with its own
   networkd, resolved, timesyncd synced to `169.254.169.123`, and its SSM agent registered (Run Command).
   The same with 3 GB more data, pulled from a private ECR repository. No other instance type was tried.
 - An interactive Session Manager shell was not tried. Run Command only.
-- The scripts of stage 2 ran in QEMU only, from a disk that the test made: two in sorted order as root, and a first
-  one that fails. Scripts that an install by ec2-install-boot put there were not tried yet, and none on EC2.
+- The test here runs the scripts of stage 2 in QEMU, from a disk that it made: two in sorted order as root, and a first
+  one that fails. The README of ec2-install-boot says what is proven with scripts that an install put there, and on EC2.
 
 License: Apache License 2.0, see [LICENSE](LICENSE).
