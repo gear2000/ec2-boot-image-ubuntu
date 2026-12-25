@@ -13,6 +13,8 @@ ExecStart=/bin/sh -c '\
   grep -q localhost /etc/hosts && grep -Eq "^[0-9a-f]{32}$" /etc/machine-id && echo "PROBE hosts and machine-id ok"; \
   useradd -m ssm-user && echo "ssm-user ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ssm-agent-users && \
     [ "$(runuser -u ssm-user -- sudo -n id -u)" = 0 ] && echo "PROBE ssm-user becomes root with sudo"; \
+  [ "$(systemctl is-enabled systemd-timesyncd)" = enabled ] && systemctl is-active -q systemd-timesyncd && \
+    [ "$(timedatectl show-timesync -p SystemNTPServers --value)" = 169.254.169.123 ] && echo "PROBE timesyncd uses 169.254.169.123"; \
   echo "PROBE failed units: $(systemctl list-units --failed --plain --no-legend | wc -l)"; \
   systemctl list-units --failed --plain --no-legend; \
   journalctl -b --no-pager; \

@@ -6,6 +6,7 @@ Ordinary Docker base images have no kernel, no initrd and no init. This one has:
 - the AWS kernel and one initrd in `/boot`, not tied to one host
 - systemd, DHCP on ethernet with systemd-networkd, DNS with systemd-resolved
 - the AWS SSM agent, started at boot
+- systemd-timesyncd, which takes the time from the Amazon Time Sync Service at `169.254.169.123`
 
 There is no SSH server, no cloud-init and no password. Access is through SSM.
 
@@ -32,3 +33,6 @@ task test    # puts it on an ext4 disk and boots that in QEMU. Needs /dev/kvm
 - It ran on one real EC2 instance only: on 2026-12-25 ec2-install-boot installed it on a `t3.small`, and SSM Run Command reached it over ENA. No other instance type was tried.
 - An interactive Session Manager shell was not tried.
 - QEMU has no ENA network card and no EC2 credentials. The QEMU test gets its DHCP address through virtio, and shows that the SSM agent starts, not that it registers.
+- QEMU cannot reach `169.254.169.123`. The QEMU test shows that systemd-timesyncd is enabled, runs and has that server, not that it syncs the clock.
+
+License: Apache License 2.0, see [LICENSE](LICENSE).
