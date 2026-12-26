@@ -4,7 +4,7 @@ Ubuntu 26.04 as a bootable OCI image, `config0/ec2-boot-image-ubuntu` on Docker 
 
 | System | Stage 1 tag | Stage 2 tag |
 |---|---|---|
-| Ubuntu 26.04 | `docker.io/config0/ec2-boot-image-ubuntu:latest-stage1` | `docker.io/config0/ec2-boot-image-ubuntu:latest-stage2` |
+| Ubuntu 26.04 | `docker.io/config0/ec2-boot-image-ubuntu:26.04-stage1` | `docker.io/config0/ec2-boot-image-ubuntu:26.04-stage2` |
 
 The tag without `-stage1` or `-stage2` names the same image as `<tag>-stage2`. Commit tags use the same pattern, for example `:<commit>-stage1` and `:<commit>-stage2` beside `:<commit>`. The release tag `26.04` has `26.04-stage1` and `26.04-stage2` beside it.
 
