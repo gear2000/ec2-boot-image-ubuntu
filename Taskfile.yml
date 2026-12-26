@@ -17,19 +17,20 @@ tasks:
     desc: Put the built image on an ext4 disk and boot it in QEMU, then boot its stage 1. Needs /dev/kvm
     cmds:
       - docker build -q -f Dockerfile.test -t {{.NAME}}-test .
+      - docker run --rm --entrypoint sh {{.NAME}}-test -c 'sh /test/pair.sh'
       - docker run --rm --name {{.NAME}}-test --device /dev/kvm {{.NAME}}-test
       - docker run --rm --name {{.NAME}}-test --device /dev/kvm --entrypoint /test/stage1.sh {{.NAME}}-test
 
   push:
-    desc: Push the built image as latest and TAG, and its stage 1 as latest-stage1 and TAG-stage1. Needs a docker login to Docker Hub
+    desc: Push the built image as latest, TAG, 26.04 and <tag>-stage2, and stage 1 as <tag>-stage1. Needs a docker login to Docker Hub
     requires:
       vars: [TAG]
     cmds:
-      - docker tag {{.NAME}} {{.IMAGE}}:latest
-      - docker tag {{.NAME}} {{.IMAGE}}:{{.TAG}}
-      - docker tag {{.NAME}}:latest-stage1 {{.IMAGE}}:latest-stage1
-      - docker tag {{.NAME}}:latest-stage1 {{.IMAGE}}:{{.TAG}}-stage1
-      - docker push {{.IMAGE}}:latest
-      - docker push {{.IMAGE}}:{{.TAG}}
-      - docker push {{.IMAGE}}:latest-stage1
-      - docker push {{.IMAGE}}:{{.TAG}}-stage1
+      - >-
+        for t in latest {{.TAG}} 26.04; do
+        docker tag {{.NAME}} {{.IMAGE}}:$t &&
+        docker tag {{.NAME}} {{.IMAGE}}:$t-stage2 &&
+        docker tag {{.NAME}}:latest-stage1 {{.IMAGE}}:$t-stage1 &&
+        docker push {{.IMAGE}}:$t &&
+        docker push {{.IMAGE}}:$t-stage2 &&
+        docker push {{.IMAGE}}:$t-stage1 || exit 1; done

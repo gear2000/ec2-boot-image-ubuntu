@@ -1,6 +1,13 @@
 # ec2-boot-image-ubuntu
 
 Ubuntu 26.04 as a bootable OCI image, `config0/ec2-boot-image-ubuntu` on Docker Hub, public.
+
+| System | Stage 1 tag | Stage 2 tag |
+|---|---|---|
+| Ubuntu 26.04 | `docker.io/config0/ec2-boot-image-ubuntu:26.04-stage1` | `docker.io/config0/ec2-boot-image-ubuntu:26.04-stage2` |
+
+The tag without `-stage1` or `-stage2` names the same image as `<tag>-stage2`. Commit tags use the same pattern, for example `:<commit>-stage1` and `:<commit>-stage2` beside `:<commit>`. The release tag `26.04` has `26.04-stage1` and `26.04-stage2` beside it.
+
 Ordinary Docker base images have no kernel, no initrd and no init. This one has:
 
 - the AWS kernel and one initrd in `/boot`, not tied to one host
@@ -12,7 +19,7 @@ There is no SSH server, no cloud-init and no password. Access is through SSM.
 
 ## The stage 1 image
 
-`config0/ec2-boot-image-ubuntu:latest-stage1` (and `<commit>-stage1`) is a small memory OS built from
+`config0/ec2-boot-image-ubuntu:latest-stage1` (and `<commit>-stage1`, `26.04-stage1`) is a small memory OS built from
 this image by the recipe in [ec2-install-boot](https://github.com/gear2000/ec2-install-boot): the same
 kernel, systemd, networkd, resolved, timesyncd and the small part of the ec2-install-boot CLI. It has no
 SSM agent, no sudo and no install code. It is an image `FROM scratch` with three files: `stage1-vmlinuz`,
@@ -21,7 +28,7 @@ SSM agent, no sudo and no install code. It is an image `FROM scratch` with three
 ## How ec2-install-boot uses it
 
 ec2-install-boot boots every machine from disk 0. Its stage 0 writes the stage 1 files of `latest-stage1`
-to disk 0, and unpacks this image (stage 2) onto an ext4 disk labelled `TARGET_ROOT` with an `/etc/fstab`.
+to disk 0, and unpacks `latest-stage2` (stage 2) onto an ext4 disk labelled `TARGET_ROOT` with an `/etc/fstab`.
 At each boot, stage 1 runs from RAM, reads S3, and switches root to this OS on disk 1, which then runs on
 the kernel of stage 1. That is why stage 1 and stage 2 come from the same image. With `TRANSITION=kexec`,
 stage 1 loads the kernel and initrd of `/boot` on disk 1 instead, with:
@@ -30,8 +37,7 @@ stage 1 loads the kernel and initrd of `/boot` on disk 1 instead, with:
 root=LABEL=TARGET_ROOT ro console=ttyS0 selinux=0
 ```
 
-Add a layer on top of the image for more behaviour. Stage 1 must have the kernel of stage 2: use the
-`<commit>-stage1` tag of the same commit as the base of your stage 2 (`latest` moves), or `TRANSITION=kexec`.
+To add your own packages or units on top of this image, follow [Own images](https://github.com/gear2000/ec2-install-boot/blob/main/docs/own-images.md) in ec2-install-boot.
 
 ## Scripts of stage 2
 
@@ -60,7 +66,7 @@ nothing on it.
 
 ```
 task build   # builds the image and its stage 1 image
-task test    # puts the image on an ext4 disk and boots that in QEMU, also with scripts, and boots the stage 1 files. Needs /dev/kvm
+task test    # checks the kernel matches between stage 1 and stage 2, puts the image on an ext4 disk and boots that in QEMU, also with scripts, and boots the stage 1 files. Needs /dev/kvm
 ```
 
 ## Proven and not proven
